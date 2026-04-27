@@ -1,6 +1,6 @@
-# 🎮 Tic Tac Toe (Java Console)
+# 🎮 Tic Tac Toe (Java Console + AWT GUI)
 
-> A console-based clean, interactive **Tic Tac Toe** game built in Java as a **college project**, with both **AI mode** and **Player vs Player** support. Designed with readable structure, modular logic, and a conversational console experience.
+> A clean and interactive Tic Tac Toe game built in Java as a college project, supporting both Console interaction and AWT-based GUI board. The game includes AI mode and Player vs Player mode, with a responsive button-based interface and conversational console experience.
 
 ---
 
@@ -12,10 +12,12 @@
 - Basic AI (win → block → random move)
 - Move feedback (nice move / risky move)
 - Play again loop
-- Position guide (1–9 grid)
-- Colored console output (X and O highlighted)
+- Button-based GUI board (AWT)
+- Turn indicator (AI / Player X / Player O)
+- Colored UI (Red X, Blue O)
+- Hover button animation
 - Clean object-oriented structure
-- Separate `App` and `Logic` classes
+- Separate App, Logic and BoardUI classes
 
 ---
 
@@ -23,8 +25,9 @@
 
 ```
 game/
- ├── App.java      // menu, game loop
- └── Logic.java    // Game logic, AI, board handling
+ ├── App.java          // menu, game loop
+ └── Logic.java       // Game logic, AI, board handling
+ └── BoardUI.java    // AWT GUI board
 ```
 
 ---
@@ -47,15 +50,13 @@ java game.App
 
 ## 🎯 Controls
 
-Use numbers **1–9** to place your mark:
+Click on the board buttons to place your mark.
 
-```
- 1 | 2 | 3
----+---+---
- 4 | 5 | 6
----+---+---
- 7 | 8 | 9
-```
+The game window shows:
+
+- AI turn — thinking...
+- Player X turn
+- Player O turn
 
 ---
 
@@ -99,8 +100,10 @@ This keeps gameplay fun while still beatable.
 ## 📌 Notes
 
 - Designed specifically for **3×3 board**
-- Console-based UI
-- Uses `Scanner` for input
+- Console + AWT GUI based UI
+- Uses AWT Frame and Button components
+- Click-based input instead of numeric input
+- Dynamic turn status display
 - Uses `Thread.sleep()` for game feel
 - ANSI colors used for better console experience
 
@@ -108,7 +111,7 @@ This keeps gameplay fun while still beatable.
 
 ## 📚 Project Info
 
-- Project: Tic Tac Toe (Console)
+- Project: Tic Tac Toe (Java Console + AWT GUI)
 - Language: Java
 - Type: College Project
 - Mode: AI + Player vs Player

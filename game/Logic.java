@@ -22,18 +22,27 @@ public class Logic {
     private static final String BRIGHT_BLUE = "\u001B[94m";
 
     private char[][] board;
+    private BoardUI ui;
 
     // Initializes board, shows rules, and starts selected game mode
     public void startGame(boolean vsAI, Scanner sc) {
         initializeBoard();
-        displayRules();
-        displayBoard();
+        ui = new BoardUI();
+        ui.update(board);
 
         if (vsAI) {
             playWithAI(sc);
         } else {
             playWithFriend(sc);
         }
+
+        ui.setStatus("Game Over");
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException e) {
+        }
+
+        ui.close();
     }
 
     // Handles AI vs Player gameplay loop
@@ -61,6 +70,8 @@ public class Logic {
         boolean gameEnd = false;
         while (!gameEnd) {
             if (aiTurn) {
+                ui.setStatus("🤖 AI turn — thinking...");
+
                 // AI turn: try winning move, block opponent, else random move
                 try {
                     System.out.println(CYAN + "Bot Thinking..." + RESET);
@@ -72,7 +83,7 @@ public class Logic {
                     board[winPos[0]][winPos[1]] = currentPlayer;
                     System.out.println(PURPLE + "I choose position " + (winPos[0] * 3 + winPos[1] + 1) + "." + RESET);
                     win = true;
-                    displayBoard();
+                    ui.update(board);
                     break;
                 } else {
                     // Try to block opponent's winning move
@@ -95,33 +106,22 @@ public class Logic {
                 }
             } else {
                 // Player turn: read input and validate position
-                try {
-                    System.out.print(BLUE + "Your turn! Enter a position (1-9): " + RESET);
-                    position = sc.nextInt();
-                    System.out.println();
-                    sc.nextLine(); // Consume the newline left by nextInt()
+                System.out.println(BLUE + "Your turn! Click a cell." + RESET);
+                ui.setStatus("🎮 Player " + currentPlayer + "'s turn");
+                position = ui.waitForClick();
+                System.out.println();
 
-                    if (position < 1 || position > 9) {
-                        System.out.println(RED + "Please enter a number between 1 and 9." + RESET);
-                        continue;
-                    }
-
-                    row = (position - 1) / 3;
-                    col = (position - 1) % 3;
-                    if (board[row][col] == ' ') {
-                        board[row][col] = currentPlayer;
-                    } else {
-                        System.out.println(RED + "Cell already occupied. Try another." + RESET);
-                        continue;
-                    }
-                } catch (Exception e) {
-                    System.out.println(RED + "Invalid input!" + RESET);
-                    sc.nextLine(); // Consume the invalid input
+                row = (position - 1) / 3;
+                col = (position - 1) % 3;
+                if (board[row][col] == ' ') {
+                    board[row][col] = currentPlayer;
+                } else {
+                    System.out.println(RED + "Cell already occupied. Try another." + RESET);
                     continue;
                 }
             }
 
-            displayBoard();
+            ui.update(board);
 
             // Check for win or draw after each move
             win = checkWin();
@@ -140,13 +140,20 @@ public class Logic {
             if (aiTurn) {
                 System.out.println(PURPLE + "Heh... I won." + RESET);
                 System.out.println(PURPLE + "Did you really think you could beat me?\n" + RESET);
+                ui.setStatus("AI WINS!");
             } else {
                 System.out.println(GREEN + "Oh... you won." + RESET);
                 System.out.println(GREEN + "That was a clever setup. Well Played.\n" + RESET);
+                ui.setStatus("Player Wins!");
             }
         } else {
             System.out.println(YELLOW + "It's a draw!" + RESET);
             System.out.println(YELLOW + "Not bad, you played well.\n" + RESET);
+            ui.setStatus("It's a draw!");
+        }
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
         }
     }
 
@@ -158,32 +165,21 @@ public class Logic {
         boolean win = false;
         boolean gameEnd = false;
         while (!gameEnd) {
-            try {
-                System.out.print(BLUE + "Player " + currentPlayer + "'s turn! Enter a position (1-9): " + RESET);
-                position = sc.nextInt();
-                System.out.println();
-                sc.nextLine(); // Consume the newline left by nextInt()
+            System.out.println(BLUE + "Player " + currentPlayer + "'s turn! Click a cell." + RESET);
+            ui.setStatus("🎮 Player " + currentPlayer + "'s turn");
+            position = ui.waitForClick();
+            System.out.println();
 
-                if (position < 1 || position > 9) {
-                    System.out.println(RED + "Please enter a number between 1 and 9." + RESET);
-                    continue;
-                }
-
-                row = (position - 1) / 3;
-                col = (position - 1) % 3;
-                if (board[row][col] == ' ') {
-                    board[row][col] = currentPlayer;
-                } else {
-                    System.out.println(RED + "Cell already occupied. Try another." + RESET);
-                    continue;
-                }
-            } catch (Exception e) {
-                System.out.println(RED + "Invalid input!" + RESET);
-                sc.nextLine(); // Consume the invalid input
+            row = (position - 1) / 3;
+            col = (position - 1) % 3;
+            if (board[row][col] == ' ') {
+                board[row][col] = currentPlayer;
+            } else {
+                System.out.println(RED + "Cell already occupied. Try another." + RESET);
                 continue;
             }
 
-            displayBoard();
+            ui.update(board);
 
             // Check for win or draw after each move
             win = checkWin();
@@ -197,9 +193,15 @@ public class Logic {
         if (win) {
             System.out.println(GREEN + "Nice! Player " + currentPlayer + " wins." + RESET);
             System.out.println(GREEN + "Well played both of you." + RESET);
+            ui.setStatus("Player " + currentPlayer + " Wins!");
         } else {
             System.out.println(YELLOW + "It's a draw!" + RESET);
             System.out.println(YELLOW + "Not bad, both of you played well." + RESET);
+            ui.setStatus("It's a draw!");
+        }
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
         }
     }
 
@@ -208,9 +210,9 @@ public class Logic {
         board = new char[3][3];
         try {
             System.out.println(CYAN + "Initializing board...\n" + RESET);
-            Thread.sleep(3000); // Simulate loading time
-            System.out.println(CYAN + "Loading game...\n" + RESET);
             Thread.sleep(2000); // Simulate loading time
+            System.out.println(CYAN + "Loading game...\n" + RESET);
+            Thread.sleep(1500); // Simulate loading time
         } catch (InterruptedException e) {
         }
 
@@ -244,23 +246,6 @@ public class Logic {
                 System.out.println("--+---+--");
         }
         System.out.println();
-    }
-
-    // Shows position reference (1-9) to user
-    public void displayRules() {
-        System.out.println(YELLOW + "Choose a position (1-9) to place your mark:" + RESET);
-        System.out.println();
-        System.out.println(" 1 | 2 | 3 ");
-        System.out.println("---+---+---");
-        System.out.println(" 4 | 5 | 6 ");
-        System.out.println("---+---+---");
-        System.out.println(" 7 | 8 | 9 ");
-        System.out.println();
-        System.out.println(YELLOW + "Enter the number corresponding to the cell.\n" + RESET);
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-        }
     }
 
     // Checks rows, columns and diagonals for win
